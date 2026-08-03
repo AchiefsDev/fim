@@ -23,7 +23,7 @@ mod test;
 
 /// Check if a filename matches any ignore rule in the given config array.
 /// Mirrors the ignore logic from appconfig.rs match_ignore().
-fn path_matches_ignore(path: &str, config_array: Vec<Yaml>) -> bool {
+fn path_matches_ignore(path: &str, config_array: &Vec<Yaml>) -> bool {
     let filename = Path::new(path)
         .file_name()
         .and_then(|f| f.to_str())
@@ -40,6 +40,52 @@ fn path_matches_ignore(path: &str, config_array: Vec<Yaml>) -> bool {
 
 // ----------------------------------------------------------------------------
 
+/// Check if a path matches any exclude rule in the given config array.
+/// Mirrors the exclude logic from appconfig.rs match_exclude().
+fn path_matches_exclude(path: &str, config_array: &Vec<Yaml>) -> bool {
+    config_array.iter().any(|entry| {
+        entry["exclude"].as_vec().map_or(false, |exclude_list| {
+            exclude_list.iter().any(|exclude| {
+                path.contains(exclude.as_str().unwrap())
+            })
+        })
+    })
+}
+
+// ----------------------------------------------------------------------------
+
+/// Check if a filename matches any allowed rule in the given config array.
+/// Mirrors the allowed logic from appconfig.rs match_allowed().
+/// Returns true if the file matches an allowed entry or if no allowed rules are defined.
+fn path_matches_allowed(path: &str, config_array: &Vec<Yaml>) -> bool {
+    let filename = Path::new(path)
+        .file_name()
+        .and_then(|f| f.to_str())
+        .unwrap_or("");
+
+    config_array.iter().any(|entry| {
+        entry["allowed"].as_vec().map_or(true, |allowed_list| {
+            allowed_list.iter().any(|allowed| {
+                filename.contains(allowed.as_str().unwrap())
+            })
+        })
+    })
+}
+
+// ----------------------------------------------------------------------------
+
+/// Check if a path should be processed according to ignore/exclude/allowed rules.
+/// Mirrors the full rule chain from monitor.rs and appconfig.rs:
+///   - NOT ignore AND NOT exclude AND allowed
+/// Returns false if the path should be skipped.
+fn path_should_be_processed(path: &str, config_array: &Vec<Yaml>) -> bool {
+    !path_matches_ignore(path, config_array)
+        && !path_matches_exclude(path, config_array)
+        && path_matches_allowed(path, config_array)
+}
+
+// ----------------------------------------------------------------------------
+
 pub fn scan_path(cfg: AppConfig, root: String) {
     let db = db::DB::new(&cfg.hashscanner_file);
     for res in WalkDir::new(root) {
@@ -47,15 +93,15 @@ pub fn scan_path(cfg: AppConfig, root: String) {
         let metadata = entry.metadata().unwrap();
         let path = entry.path();
         if metadata.clone().is_file() {
-            if path_matches_ignore(path.to_str().unwrap(), cfg.monitor.clone()) {
-                debug!("HashScanner: path '{}' ignored, skipping.", path.display());
-                continue;
-            }
-            let dbfile = DBFile::new(cfg.clone(), path.to_str().unwrap(), None);
-            db.insert_file(dbfile);
+             if !path_should_be_processed(path.to_str().unwrap(), &cfg.monitor.clone()) {
+                 debug!("HashScanner: path '{}' skipped (ignore/exclude/allowed rules).", path.display());
+                 continue;
+             }
+             let dbfile = DBFile::new(cfg.clone(), path.to_str().unwrap(), None);
+             db.insert_file(dbfile);
+         }
         }
-    }
-}
+        }
 
 // ----------------------------------------------------------------------------
 
@@ -71,10 +117,10 @@ pub async fn check_path(cfg: AppConfig, root: String, first_scan: bool) {
         let path = entry.path();
 
         if metadata.clone().is_file() {
-            if path_matches_ignore(path.to_str().unwrap(), cfg.monitor.clone()) {
-                debug!("HashScanner: path '{}' ignored, skipping.", path.display());
-                continue;
-            }
+              if !path_should_be_processed(path.to_str().unwrap(), &cfg.monitor.clone()) {
+                  debug!("HashScanner: path '{}' skipped (ignore/exclude/allowed rules).", path.display());
+                  continue;
+              }
             let result = db.get_file_by_path(String::from(path.to_str().unwrap()));
             match result {
                 Ok(dbfile) => {
@@ -135,11 +181,11 @@ pub async fn update_db(cfg: AppConfig, root: String, first_scan: bool) {
     let diff: Vec<_> = db_list.iter().filter(|item| !path_set.contains(&item.path)).collect();
 
     for file in diff {
-        // Skip files that match ignore rules — they should not be removed from DB
-        if path_matches_ignore(&file.path, cfg.monitor.clone()) {
-            debug!("HashScanner: path '{}' ignored, skipping delete.", file.path);
-            continue;
-        }
+        // Skip files that match ignore/exclude/allowed rules — they should not be removed from DB
+           if !path_should_be_processed(&file.path, &cfg.monitor.clone()) {
+               debug!("HashScanner: path '{}' skipped (ignore/exclude/allowed rules).", file.path);
+               continue;
+           }
 
         let dbfile = DBFile {
             id: file.id.clone(),
