@@ -1,0 +1,29 @@
+node: "FIM"
+
+events:
+  destination: file
+  file: /var/lib/fim/events.json
+
+audit:
+  - path: /tmp
+    labels: ["tmp", "linux"]
+    ignore: [".swp", ".log"]
+    exclude: ["/tmp/excluded"]
+    allowed: [".txt", ".rs"]
+
+monitor:
+  - path: /bin/
+  - path: /usr/bin/
+    labels: ["usr/bin", "linux"]
+  - path: /etc
+    labels: ["etc", "linux"]
+    ignore: [".xml", ".config", ".swp", ".log"]
+    exclude: ["/etc/secret"]
+    allowed: [".conf", ".cfg"]
+
+hashscanner:
+  file: ./tmp/test_fim.db
+
+log:
+  file: /var/log/fim/fim.log
+  level: info
