@@ -78,10 +78,21 @@ fn path_matches_allowed(path: &str, config_array: &Vec<Yaml>) -> bool {
 /// Mirrors the full rule chain from monitor.rs and appconfig.rs:
 ///   - NOT ignore AND NOT exclude AND allowed
 /// Returns false if the path should be skipped.
-fn path_should_be_processed(path: &str, config_array: &Vec<Yaml>) -> bool {
+fn process_path(path: &str, config_array: &Vec<Yaml>) -> bool {
     !path_matches_ignore(path, config_array)
         && !path_matches_exclude(path, config_array)
         && path_matches_allowed(path, config_array)
+}
+
+// ----------------------------------------------------------------------------
+
+/// Get the config array (monitor or audit) based on the engine type.
+/// Mirrors the logic from scan() in hashscanner.rs.
+fn get_config_array(cfg: &AppConfig) -> Vec<Yaml> {
+    match cfg.engine.as_str() {
+        "audit" => cfg.audit.clone(),
+        _ => cfg.monitor.clone(),
+    }
 }
 
 // ----------------------------------------------------------------------------
@@ -93,7 +104,7 @@ pub fn scan_path(cfg: AppConfig, root: String) {
         let metadata = entry.metadata().unwrap();
         let path = entry.path();
         if metadata.clone().is_file() {
-             if !path_should_be_processed(path.to_str().unwrap(), &cfg.monitor.clone()) {
+             if !process_path(path.to_str().unwrap(), &get_config_array(&cfg)) {
                  debug!("HashScanner: path '{}' skipped (ignore/exclude/allowed rules).", path.display());
                  continue;
              }
@@ -103,9 +114,9 @@ pub fn scan_path(cfg: AppConfig, root: String) {
         }
         }
 
-// ----------------------------------------------------------------------------
+        // ----------------------------------------------------------------------------
 
-/// This function iterate over the files on `root` directory
+        /// This function iterate over the files on `root` directory
 /// If hash or permissions of a file change it should trigger a HashEvent
 /// Just in case the first scan after reboot or a hash change between scans
 /// It also updates the DBFile definition in the DB
@@ -116,11 +127,11 @@ pub async fn check_path(cfg: AppConfig, root: String, first_scan: bool) {
         let metadata = entry.metadata().unwrap();
         let path = entry.path();
 
-        if metadata.clone().is_file() {
-              if !path_should_be_processed(path.to_str().unwrap(), &cfg.monitor.clone()) {
-                  debug!("HashScanner: path '{}' skipped (ignore/exclude/allowed rules).", path.display());
-                  continue;
-              }
+         if metadata.clone().is_file() {
+                if !process_path(path.to_str().unwrap(), &get_config_array(&cfg)) {
+                    debug!("HashScanner: path '{}' skipped (ignore/exclude/allowed rules).", path.display());
+                    continue;
+                }
             let result = db.get_file_by_path(String::from(path.to_str().unwrap()));
             match result {
                 Ok(dbfile) => {
@@ -182,10 +193,10 @@ pub async fn update_db(cfg: AppConfig, root: String, first_scan: bool) {
 
     for file in diff {
         // Skip files that match ignore/exclude/allowed rules — they should not be removed from DB
-           if !path_should_be_processed(&file.path, &cfg.monitor.clone()) {
-               debug!("HashScanner: path '{}' skipped (ignore/exclude/allowed rules).", file.path);
-               continue;
-           }
+              if !process_path(&file.path, &get_config_array(&cfg)) {
+                  debug!("HashScanner: path '{}' skipped (ignore/exclude/allowed rules).", file.path);
+                  continue;
+              }
 
         let dbfile = DBFile {
             id: file.id.clone(),
