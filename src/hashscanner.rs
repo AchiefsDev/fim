@@ -114,9 +114,9 @@ pub fn scan_path(cfg: AppConfig, root: String) {
         }
         }
 
-        // ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 
-        /// This function iterate over the files on `root` directory
+/// This function iterate over the files on `root` directory
 /// If hash or permissions of a file change it should trigger a HashEvent
 /// Just in case the first scan after reboot or a hash change between scans
 /// It also updates the DBFile definition in the DB
@@ -128,10 +128,10 @@ pub async fn check_path(cfg: AppConfig, root: String, first_scan: bool) {
         let path = entry.path();
 
          if metadata.clone().is_file() {
-                if !process_path(path.to_str().unwrap(), &get_config_array(&cfg)) {
-                    debug!("HashScanner: path '{}' skipped (ignore/exclude/allowed rules).", path.display());
-                    continue;
-                }
+            if !process_path(path.to_str().unwrap(), &get_config_array(&cfg)) {
+                debug!("HashScanner: path '{}' skipped (ignore/exclude/allowed rules).", path.display());
+                continue;
+            }
             let result = db.get_file_by_path(String::from(path.to_str().unwrap()));
             match result {
                 Ok(dbfile) => {
@@ -193,10 +193,10 @@ pub async fn update_db(cfg: AppConfig, root: String, first_scan: bool) {
 
     for file in diff {
         // Skip files that match ignore/exclude/allowed rules — they should not be removed from DB
-              if !process_path(&file.path, &get_config_array(&cfg)) {
-                  debug!("HashScanner: path '{}' skipped (ignore/exclude/allowed rules).", file.path);
-                  continue;
-              }
+        if !process_path(&file.path, &get_config_array(&cfg)) {
+            debug!("HashScanner: path '{}' skipped (ignore/exclude/allowed rules).", file.path);
+            continue;
+        }
 
         let dbfile = DBFile {
             id: file.id.clone(),
@@ -230,11 +230,7 @@ pub fn scan(cfg: AppConfig) {
     let interval = cfg.clone().hashscanner_interval;
     let mut first_scan = true;
     debug!("Starting file scan to create hash database.");
-
-    let config_paths = match cfg.clone().engine.as_str() {
-        "audit" => cfg.clone().audit,
-        _ => cfg.clone().monitor,
-    };
+    let config_paths = get_config_array(&cfg);
 
     loop{
 
