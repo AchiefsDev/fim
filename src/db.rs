@@ -35,10 +35,10 @@ impl DB {
                 database
             }
             Err(e) => {
-                error!("Database cannot be opened, Err: [{}]", e);
-                info!("Please, check if {} is locked or in use.", self.path);
-                panic!();
-            }
+                 error!("Database cannot be opened, Err: [{}]", e);
+                 info!("Please, check if {} is locked or in use.", self.path);
+                 panic!("Database cannot be opened: {:?}", e);
+             }
         }
     }
 
