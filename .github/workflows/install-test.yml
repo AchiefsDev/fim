@@ -5,7 +5,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Check out repository code, branch='${{ github.ref }}'
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Building package
         run: ./builder.ps1
@@ -32,7 +32,7 @@ jobs:
       labels: ubuntu20
     steps:
       - name: Check out repository code, branch='${{ github.ref }}'
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Building package
         run: sudo ./builder.sh
@@ -90,7 +90,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: Check out repository code, branch='${{ github.ref }}'
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Building package
         run: sudo ./builder.sh
