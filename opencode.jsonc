@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "references": {
+    "agent_forge": {
+      "repository": "AchiefsDev/agent_forge",
+      "branch": "main",
+      "description": "Common pipeline, roles and review process."
+    }
+  },
+  "default_agent": "developer"
+}
