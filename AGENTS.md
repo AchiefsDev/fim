@@ -1,93 +1,96 @@
 # AGENTS.md — FIM
 
-Reglas de trabajo para los agentes en este repositorio. El código, los identificadores y
-los mensajes de commit van en inglés; la documentación en español.
+Working rules for agents in this repository. Code, identifiers and commit messages are
+written in English; all documentation is written in English too.
 
-## Documentos de verdad
+All GitHub-visible content — issue titles and bodies, pull request titles and bodies,
+reviews, comments, repository documentation and the `.github/` issue and pull request
+templates — is written in English. Agents working in this repository follow the same
+rule.
 
-- `README.md` — qué es FIM, instalación, configuración y contribución.
-- `Cargo.toml` — dependencias, edición y versión del paquete.
-- `.github/workflows/` — las puertas reales de CI.
-- `config/` — configuración de ejemplo por plataforma.
-- `test/` — pruebas unitarias y de sistema.
+## Sources of truth
 
-No hay `docs/PLAN.md` ni `docs/REGLAS.md`. Si se añaden, pasan a ser documentos de
-verdad y se leen antes de tocar código.
+- `README.md` — what FIM is, installation, configuration and contribution.
+- `Cargo.toml` — dependencies, edition and package version.
+- `.github/workflows/` — the actual CI gates.
+- `config/` — sample configuration per platform.
+- `test/` — unit and system tests.
 
-Antes de cambiar algo, lee el README, `Cargo.toml` y el workflow relacionado. Si el
-cambio contradice el comportamiento documentado, toca una decisión de seguridad o
-modifica la configuración de monitorización, para y pregunta al dueño.
+There is no `docs/PLAN.md` or `docs/REGLAS.md`. If they are added, they become sources
+of truth and are read before touching code.
 
-## Pipeline de Agent Forge
+Before changing anything, read the README, `Cargo.toml` and the related workflow. If the
+change contradicts documented behavior, touches a security decision or modifies
+monitoring configuration, stop and ask the owner.
 
-Este proyecto sigue el pipeline de Agent Forge:
+## Agent Forge pipeline
 
-1. **Analyst** (`analyst`, perfil `oca`) — lee la petición, el README, el código y la
-   configuración, y abre un issue con requisitos, criterios de aceptación, reglas
-   autorizadas y contexto. Después despacha al developer con
+This project follows the Agent Forge pipeline:
+
+1. **Analyst** (`analyst`, profile `oca`) — reads the request, the README, the code and
+   the configuration, and opens an issue with requirements, acceptance criteria,
+   authorized rules and context. Then dispatches the developer with
    `agent-forge-dispatch <issue>`.
-2. **Developer** (`developer`) — implementa en un worktree propio por issue, escribe
-   test primero cuando el cambio lo permita, ejecuta las puertas y deja un PR draft con
-   `Closes #<issue>`. No mergea.
-3. **Reviewer** (`agent-forge-reviewer`, perfil `ocr`) — revisa el issue y el PR en el
-   SHA fijado, comprueba las reglas autorizadas, revisa la evidencia de CI y publica el
-   veredicto. No edita código ni reglas.
-4. **Analyst** — tras el APPROVE, verifica el issue, las puertas y el `Closes`, y
-   mergea. Después retira el worktree del issue para mantener el repo limpio.
+2. **Developer** (`developer`) — implements in its own worktree per issue, writes the
+   test first when the change allows it, runs the gates and leaves a draft PR with
+   `Closes #<issue>`. Does not merge.
+3. **Reviewer** (`agent-forge-reviewer`, profile `ocr`) — reviews the issue and the PR
+   at the pinned SHA, checks the authorized rules, reviews the CI evidence and publishes
+   the verdict. Does not edit code or rules.
+4. **Analyst** — after the APPROVE, verifies the issue, the gates and the `Closes`, and
+   merges. Then removes the issue worktree to keep the repository clean.
 
-El developer no mergea. El reviewer no acepta cambios de regla por su cuenta. Las
-decisiones de producto, seguridad y comportamiento siguen siendo del dueño.
+The developer does not merge. The reviewer does not accept rule changes on its own.
+Product, security and behavior decisions remain the owner's.
 
-Los worktrees de issue son efímeros: uno por issue. Un cambio nuevo empieza con un
-issue nuevo y un worktree nuevo.
+Issue worktrees are ephemeral: one per issue. A new change starts with a new issue and a
+new worktree.
 
-## Reglas autorizadas
+## Authorized rules
 
-El analyst declara en el issue qué reglas o documentos puede modificar el cambio. En
-este repositorio no hay `docs/REGLAS.md`; `AGENTS.md` y el comportamiento de seguridad
-se tratan como contrato del proyecto. Cualquier cambio fuera de la lista autorizada es
-un blocker.
+The analyst declares in the issue which rules or documents the change may modify. This
+repository has no `docs/REGLAS.md`; `AGENTS.md` and security behavior are treated as the
+project contract. Any change outside the authorized list is a blocker.
 
-## Puertas
+## Gates
 
-Las puertas duras del CI son:
+The hard CI gates are:
 
 ```sh
 cargo build
 cargo test
 ```
 
-Revisión adicional cuando `cargo` esté instalado:
+Additional review when `cargo` is installed:
 
 ```sh
 cargo clippy --all-features
 cargo audit
 ```
 
-- El CI actual se dispara con cada push a la rama. Comprueba el run del SHA fijado, no
-  solo los checks del PR.
-- Si `cargo` no está instalado en la máquina, usa el resultado de CI sobre el SHA
-  fijado y dilo en la review; no inventes evidencia local.
-- Las pruebas de `test/system/` necesitan root, auditd y una instalación real. Ejecútalas
-  cuando el cambio toque monitorización, audit, base de datos, indexadores o servicio;
-  si no es posible, apóyate en CI y déjalo escrito.
-- No debilites la monitorización ni las comprobaciones de seguridad para hacer pasar un
-  test.
+- The current CI runs on every push to the branch. Check the run for the pinned SHA, not
+  just the PR checks.
+- If `cargo` is not installed on the machine, use the CI result for the pinned SHA and
+  say so in the review; do not invent local evidence.
+- The `test/system/` tests require root, auditd and a real installation. Run them when
+  the change touches monitoring, audit, database, indexers or service; if it is not
+  possible, rely on CI and state it.
+- Do not weaken monitoring or security checks to make a test pass.
 
-## Convenciones
+## Conventions
 
-- Rust tipado y seguro. No introduzcas `unsafe` sin justificarlo y sin aprobación del
-  dueño.
-- Commits con Conventional Commits: `test:`, `feat:`, `fix:`, `refactor:`, `docs:`,
+- Typed and safe Rust. Do not introduce `unsafe` without justifying it and without the
+  owner's approval.
+- Commits with Conventional Commits: `test:`, `feat:`, `fix:`, `refactor:`, `docs:`,
   `chore:`.
-- Un commit por paso coherente. Nada de `git add -A` ni ficheros ajenos al cambio.
-- La versión vive en `Cargo.toml`. Súbela cuando el cambio sea visible para el usuario o
-  cuando el dueño lo pida. El tag y la release solo se crean cuando el dueño lo confirma.
-- Sin secretos, tokens ni credenciales en el repositorio.
+- One commit per coherent step. No `git add -A` and no files unrelated to the change.
+- The version lives in `Cargo.toml`. Bump it when the change is user-visible or when the
+  owner asks for it. The tag and the release are only created when the owner confirms it.
+- No secrets, tokens or credentials in the repository.
 
-## Puertas humanas
+## Human gates
 
-- Cambios de comportamiento, seguridad o configuración de monitorización.
-- Nuevas integraciones o dependencias con impacto operativo.
-- Versión, tag y release.
-- Cualquier duda sobre el alcance del issue.
+- Behavior, security or monitoring configuration changes.
+- New integrations or dependencies with operational impact.
+- Version, tag and release.
+- Any doubt about the issue scope.

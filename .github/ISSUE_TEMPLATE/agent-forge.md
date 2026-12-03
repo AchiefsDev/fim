@@ -1,6 +1,6 @@
 ---
 name: Agent Forge
-about: Requisitos y contexto para el developer
+about: Requirements and context for the developer
 title: "<type>: "
 labels: ""
 assignees: ""
@@ -8,40 +8,40 @@ assignees: ""
 
 ## Handoff
 
-- Etapa: requirements
-- Autor: analyst
-- Issue padre: #<número o "ninguno">
-- PR: <lo rellena el developer>
-- Fecha: <ISO-8601>
+- Stage: requirements
+- Author: analyst
+- Parent issue: #<number or "none">
+- PR: <filled in by the developer>
+- Date: <ISO-8601>
 
-## Problema
+## Problem
 
-<Qué falla o qué falta, en una o dos frases.>
+<What fails or what is missing, in one or two sentences.>
 
-## Resultado esperado
+## Expected outcome
 
-<Qué debe poder hacer el usuario o el sistema cuando esto termine.>
+<What the user or the system must be able to do when this is finished.>
 
-## Alcance
+## Scope
 
-- [ ] <criterio verificable 1>
-- [ ] <criterio verificable 2>
+- [ ] <verifiable criterion 1>
+- [ ] <verifiable criterion 2>
 
-## Fuera de alcance
+## Out of scope
 
-- <lo que no entra en este issue>
+- <what does not belong in this issue>
 
-## Reglas autorizadas
+## Authorized rules
 
-- <Ninguna, o qué cambio de comportamiento/seguridad se permite y por qué>
+- <None, or which behavior/security change is allowed and why>
 
-## Contexto para el developer
+## Context for the developer
 
-- Ficheros o módulos: <rutas>
-- Reglas o decisiones: <seguridad/comportamiento o "ninguna">
-- Verificación: `cargo build`, `cargo test`
-- Riesgos: <uno o dos, con la mitigación>
+- Files or modules: <paths>
+- Rules or decisions: <security/behavior or "none">
+- Verification: `cargo build`, `cargo test`
+- Risks: <one or two, with the mitigation>
 
-## Preguntas abiertas
+## Open questions
 
-Ninguna.
+None.
