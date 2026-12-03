@@ -2,16 +2,16 @@
 
 ## Handoff
 
-- Issue: #<número>
-- Requirements y contexto: <enlace al issue>
+- Issue: #<number>
+- Requirements and context: <link to the issue>
 - Author: developer
-- Base SHA: <sha de la rama base>
+- Base SHA: <sha of the base branch>
 
 ## What changed
 
-<Resumen en una o dos frases.>
+<Summary in one or two sentences.>
 
-Closes #<número>
+Closes #<number>
 
 ## Tests and gates
 
@@ -20,23 +20,23 @@ cargo build
 cargo test
 ```
 
-- [ ] `cargo build` en verde.
-- [ ] `cargo test` en verde.
-- [ ] CI del SHA revisado en verde.
-- [ ] `cargo clippy --all-features` y `cargo audit` revisados si están disponibles.
-- [ ] Sin warnings nuevos.
-- [ ] Versión actualizada en `Cargo.toml` si el cambio lo exige.
-- [ ] Cada criterio de aceptación del issue tiene test o evidencia.
-- [ ] El PR incluye `Closes #<issue>` y enlaza el issue.
-- [ ] Los cambios de comportamiento o seguridad están dentro de la lista autorizada del issue.
-- [ ] PR en draft hasta que el cambio esté terminado.
+- [ ] `cargo build` is green.
+- [ ] `cargo test` is green.
+- [ ] CI for the reviewed SHA is green.
+- [ ] `cargo clippy --all-features` and `cargo audit` reviewed if available.
+- [ ] No new warnings.
+- [ ] Version bumped in `Cargo.toml` if the change requires it.
+- [ ] Every acceptance criterion of the issue has a test or evidence.
+- [ ] The PR includes `Closes #<issue>` and links the issue.
+- [ ] Behavior or security changes are within the issue's authorized list.
+- [ ] PR in draft until the change is finished.
 
 ## Review
 
-Cuando el cambio esté listo, ejecuta `gh pr ready`. El gate pedirá la review al bot.
-No llames al reviewer a mano.
+When the change is ready, run `gh pr ready`. The gate will request the review from the
+bot. Do not call the reviewer by hand.
 
 ## Merge
 
-El developer no mergea. Tras el APPROVE y el CI verde, el analyst verifica el issue y
-mergea con la convención del proyecto.
+The developer does not merge. After the APPROVE and a green CI, the analyst verifies the
+issue and merges with the project convention.
