@@ -66,6 +66,9 @@ cargo audit
 
 - El CI actual se dispara con cada push a la rama. Comprueba el run del SHA fijado, no
   solo los checks del PR.
+- El CI es una puerta dura: el reviewer no aprueba con checks rojos o pendientes y el
+  analyst no mergea. Si el fallo es del cambio, vuelve al developer; si es
+  infraestructura o necesita al dueño, se comenta en el PR y decide el dueño.
 - Si `cargo` no está instalado en la máquina, usa el resultado de CI sobre el SHA
   fijado y dilo en la review; no inventes evidencia local.
 - Las pruebas de `test/system/` necesitan root, auditd y una instalación real. Ejecútalas
