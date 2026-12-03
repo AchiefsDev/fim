@@ -57,11 +57,11 @@ cargo build
 cargo test
 ```
 
-Revisión adicional cuando `cargo` esté instalado:
+Revisión adicional con `~/.cargo/bin/cargo` si no está en `PATH`:
 
 ```sh
-cargo clippy --all-features
-cargo audit
+~/.cargo/bin/cargo clippy --all-features
+~/.cargo/bin/cargo audit
 ```
 
 - El CI actual se dispara con cada push a la rama. Comprueba el run del SHA fijado, no
@@ -69,8 +69,10 @@ cargo audit
 - El CI es una puerta dura: el reviewer no aprueba con checks rojos o pendientes y el
   analyst no mergea. Si el fallo es del cambio, vuelve al developer; si es
   infraestructura o necesita al dueño, se comenta en el PR y decide el dueño.
-- Si `cargo` no está instalado en la máquina, usa el resultado de CI sobre el SHA
-  fijado y dilo en la review; no inventes evidencia local.
+- `cargo` está en `~/.cargo/bin/cargo` y puede no estar en `PATH`. Esta máquina es
+  Alpine: los builds y tests pueden diferir de Ubuntu y RHEL. Úsalo para comprobaciones
+  generales y toma el CI del SHA fijado como evidencia final; di cuándo un resultado
+  local no es representativo.
 - Las pruebas de `test/system/` necesitan root, auditd y una instalación real. Ejecútalas
   cuando el cambio toque monitorización, audit, base de datos, indexadores o servicio;
   si no es posible, apóyate en CI y déjalo escrito.
