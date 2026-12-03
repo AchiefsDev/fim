@@ -120,7 +120,7 @@ fn rotate_file(iteration: u32, lock: Arc<Mutex<String>>){
         Err(e) => error!("File cannot be copied, retrying on next iteration, error: {}", e)
     };
 
-    info!("File {} rotated.", &filepath);
+    info!("File {} rotated.", filepath);
     info!("Compressing rotated file {}", file_rotated);
     #[cfg(windows)]
     if utils::get_os() == "windows" {

@@ -301,7 +301,7 @@ pub async fn monitor(
                                     .unwrap();
                                 if event.path.to_str().unwrap() == monitor_path && event.detailed_operation == "MODIFY_RENAME_ANY" {
                                     let message = format!("Monitored path '{:?}' renamed to continue monitoring the path you need to update config and restart FIM", event.path);
-                                    warn!("{}", &message);
+                                    warn!("{}", message);
                                     let appevent = AppEvent {
                                         id: utils::get_uuid(),
                                         timestamp: current_timestamp,
