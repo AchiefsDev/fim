@@ -102,7 +102,7 @@ impl fmt::Debug for Integration {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use notify::event::*;
+    use notify::event::{CreateKind, EventKind};
     use crate::appconfig::*;
     use std::path::PathBuf;
     use crate::monitorevent::MonitorEvent;

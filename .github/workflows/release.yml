@@ -20,7 +20,7 @@ jobs:
       labels: [self-hosted, Windows]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build Windows package
         run: ./builder.ps1
@@ -50,7 +50,7 @@ jobs:
       - name: Clean workspace
         run: sudo rm -rf "${{ github.workspace }}"/*
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build macOS package
         run: sudo ./builder.sh
@@ -74,7 +74,7 @@ jobs:
       labels: [self-hosted, ARM64]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup DEB ARM64 environment
         run: mkdir -p /tmp/${{ github.ref_name }}
@@ -99,7 +99,7 @@ jobs:
       group: Default
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup DEB AMD64 environment
         run: mkdir -p /tmp/${{ github.ref_name }}
@@ -124,7 +124,7 @@ jobs:
       group: Default
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup RPM x86_64 environment
         run: mkdir -p /tmp/${{ github.ref_name }}
@@ -150,7 +150,7 @@ jobs:
       labels: [self-hosted, ARM64]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup RPM aarch64 environment
         run: mkdir -p /tmp/${{ github.ref_name }}

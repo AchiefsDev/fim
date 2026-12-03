@@ -1,3 +1,5 @@
+#![cfg(target_family = "unix")]
+
 use super::*;
 use std::fs::{create_dir_all, remove_dir_all, File};
 use serial_test::serial;
